@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Espressif People Counter Monitor</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1a1a1a; color: #fff; text-align: center; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        .stream-container { position: relative; display: inline-block; border: 3px solid #333; border-radius: 8px; overflow: hidden; background: #000; min-width: 320px; min-height: 240px; }
+        img#stream { width: 100%; max-width: 640px; height: auto; display: block; }
+        .stats { background: #333; padding: 15px; border-radius: 8px; margin-top: 20px; display: flex; justify-content: space-around; }
+        .stat-box { text-align: center; }
+        .stat-val { font-size: 36px; font-weight: bold; color: #00ff88; }
+        h1 { margin-bottom: 5px; }
+        p.subtitle { color: #aaa; margin-top: 0; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>People Counter Monitor</h1>
+        <p class="subtitle">Live from ESP32-S3 DFR1154</p>
+        
+        <div class="stream-container">
+            <img id="stream" src="" crossorigin="anonymous" title="Câmera ESP32-S3 S3 AI CAM">
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-val" id="count-val">0</div>
+                <div>Current People</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="fps-val">0.0</div>
+                <div>Stream FPS</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const streamImg = document.getElementById('stream');
+        const countVal = document.getElementById('count-val');
+        const fpsVal = document.getElementById('fps-val');
+        
+        // FPS calculation variables
+        let frameCount = 0;
+        let lastTime = performance.now();
+        
+        function updateStats() {
+            frameCount++;
+            const now = performance.now();
+            if (now - lastTime >= 1000) {
+                const fps = (frameCount * 1000) / (now - lastTime);
+                fpsVal.innerText = fps.toFixed(1);
+                frameCount = 0;
+                lastTime = now;
+            }
+        }
+
+        // Load frames sequentially to avoid server task blockage
+        function loadNextFrame() {
+            // Append timestamp to prevent caching and trigger new response
+            streamImg.src = "/frame?t=" + Date.now();
+        }
+
+        streamImg.onload = () => {
+            updateStats();
+            // Start loading the next frame after current one is rendered
+            loadNextFrame();
+        };
+
+        streamImg.onerror = () => {
+            // Retry after failure
+            setTimeout(loadNextFrame, 1000);
+        };
+
+        // Poll count API (now should work because server is not blocked)
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/count?t=' + Date.now());
+                if (res.ok) {
+                    const data = await res.json();
+                    countVal.innerText = data.count;
+                }
+            } catch (err) {
+                console.error("API Error:", err);
+            }
+        }, 500);
+
+        // Start the first frame
+        loadNextFrame();
+    </script>
+</body>
+</html>

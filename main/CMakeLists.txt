@@ -1,0 +1,31 @@
+idf_component_register(
+    SRCS 
+        "app_main.cpp"
+        "frame_cap_pipeline.cpp"
+        "people_counter.cpp"
+        "wifi_manager.cpp"
+        "web_monitor.cpp"
+        "rest_client.cpp"
+        "s3_uploader.cpp"
+        "jpeg_encoder.cpp"
+        "who_dfr1154_cam.cpp"
+        "time_manager.cpp"
+    INCLUDE_DIRS "."
+    EMBED_TXTFILES "index.html"
+    REQUIRES 
+        who_frame_cap
+        who_detect
+        who_cam
+        espressif__human_face_detect
+        espressif__pedestrian_detect
+        esp_wifi
+        nvs_flash
+        esp_http_client
+        json
+        esp_http_server
+        esp_timer
+        spiffs
+        fatfs
+        esp_netif
+        lwip
+)

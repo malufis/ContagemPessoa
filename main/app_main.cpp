@@ -262,8 +262,8 @@ extern "C" void app_main(void)
             g_people_counter->on_detection_result(result);
             count = g_people_counter->get_people_count();
         }
-        // Only process web frame if someone is actually watching (saves Core 1 for AI)
-        if (g_web_monitor && g_web_monitor->has_clients()) {
+        // High priority: Always process web frame for monitoring (essential for testing)
+        if (g_web_monitor) {
             g_web_monitor->process_and_broadcast_frame(result, count);
         }
 

@@ -1,0 +1,9 @@
+dependencies:
+  idf:
+    version: '>=5.0.0'
+  espressif/esp32-camera:
+    version: '*'
+  espressif/human_face_detect:
+    version: '*'
+  espressif/pedestrian_detect:
+    version: '*'

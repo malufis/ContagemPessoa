@@ -1,0 +1,131 @@
+menu "Contagem de Pessoas Configuration"
+
+    choice BOARD_TYPE
+        prompt "Select Target Board"
+        default BOARD_ESP32_S3_EYE
+        help
+            Select the hardware board you are using for this project.
+
+        config BOARD_ESP32_S3_EYE
+            bool "ESP32-S3-EYE (Standard)"
+        
+        config BOARD_DFR1154
+            bool "DFRobot DFR1154 (ESP32-S3 AI Camera)"
+
+    endchoice
+
+
+    menu "WiFi Configuration"
+        config WIFI_SSID
+            string "WiFi SSID"
+            default "myssid"
+            help
+                SSID (network name) for the device to connect to.
+
+        config WIFI_PASSWORD
+            string "WiFi Password"
+            default "mypassword"
+            help
+                WiFi password (WPA or WPA2) for the AP.
+
+        config WIFI_MAXIMUM_RETRY
+            int "Maximum WiFi retry attempts"
+            default 5
+            help
+                Set the maximum retry attempts to connect to WiFi.
+    endmenu
+
+    menu "REST API Configuration"
+        config REST_API_URL
+            string "REST API Endpoint URL"
+            default "http://192.168.1.100:8080/api/detections"
+            help
+                Full URL of the REST API endpoint to send detection data.
+                Example: http://yourserver.com/api/detections
+
+        config REST_API_TIMEOUT_MS
+            int "REST API request timeout (ms)"
+            default 10000
+            range 1000 30000
+            help
+                Timeout for REST API requests in milliseconds.
+
+        config REST_API_TOKEN
+            string "REST API Bearer Token"
+            default ""
+            help
+                Bearer Token for API authentication.
+    endmenu
+
+    menu "AWS S3 Configuration"
+        config S3_BUCKET_NAME
+            string "S3 Bucket Name"
+            default "people-counter-photos"
+            help
+                Name of the AWS S3 bucket to upload images.
+
+        config S3_REGION
+            string "S3 Region"
+            default "us-east-1"
+            help
+                AWS region where the S3 bucket is located.
+                Example: us-east-1, us-west-2, eu-west-1
+
+        config S3_ENDPOINT
+            string "S3 Endpoint"
+            default "s3.amazonaws.com"
+            help
+                S3 endpoint URL. Usually s3.amazonaws.com or s3.<region>.amazonaws.com
+
+        config S3_ACCESS_KEY_ID
+            string "AWS Access Key ID"
+            default ""
+            help
+                AWS IAM Access Key ID with S3 write permissions.
+                Leave empty to use presigned URLs from server.
+
+        config S3_SECRET_ACCESS_KEY
+            string "AWS Secret Access Key"
+            default ""
+            help
+                AWS IAM Secret Access Key.
+                Leave empty to use presigned URLs from server.
+    endmenu
+
+    menu "Detection Configuration"
+        config UPLOAD_INTERVAL_SEC
+            int "Minimum upload interval (seconds)"
+            default 300
+            range 10 3600
+            help
+                Minimum time interval between uploads to prevent spam.
+                Detection will only trigger upload if this time has elapsed.
+
+        config DETECTION_CONFIDENCE
+            int "Detection confidence threshold (%)"
+            default 70
+            range 0 100
+            help
+                Minimum confidence percentage to consider a detection valid.
+                Higher values reduce false positives but may miss some detections.
+
+        config MIN_FRAMES_TO_TRIGGER
+            int "Minimum consecutive frames to trigger"
+            default 3
+            range 1 10
+            help
+                Number of consecutive frames with detection required before triggering upload.
+                Helps reduce false positives from transient detections.
+    endmenu
+
+    menu "JPEG Configuration"
+        config JPEG_QUALITY
+            int "JPEG Quality (1-100)"
+            default 80
+            range 1 100
+            help
+                JPEG compression quality. Higher values = better quality but larger file size.
+                Recommended: 70-85 for good balance.
+    endmenu
+
+endmenu
